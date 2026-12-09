@@ -12,6 +12,7 @@ import {
   Linking,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PrimaryButton from './PrimaryButton';
 import { ChartLineUp, FlowerLotus, Siren, Trophy } from 'phosphor-react-native';
 import Animated, {
@@ -44,12 +45,9 @@ const PLAN_DETAILS: Record<PlanId, { title: string; duration: string; cadence: s
   yearly: { title: 'Nayl Pro: Yearly', duration: '1 year', cadence: 'year' },
 };
 
-// Shown only before StoreKit prices load (Expo Go / offline). Production uses localized priceString from Apple.
-const FALLBACK_PRICES: Record<PlanId, string> = {
-  weekly: '$4.99',
-  monthly: '$9.99',
-  yearly: '$39.99',
-};
+// Shown until StoreKit prices load, or if they never do (Expo Go / offline / store error).
+// Never a hard-coded amount: the real, localized price only comes from the store.
+const PRICE_PLACEHOLDER = '—';
 
 const NaylProUpgradeScreen: React.FC<NaylProUpgradeScreenProps> = ({
   onUnlockPro,
@@ -60,6 +58,11 @@ const NaylProUpgradeScreen: React.FC<NaylProUpgradeScreenProps> = ({
   const [isRestoring, setIsRestoring] = useState(false);
   const [packages, setPackages] = useState<Record<string, IAPPackage>>({});
   const [weeklyTrialEligible, setWeeklyTrialEligible] = useState(true);
+  const insets = useSafeAreaInsets();
+  // Only let the paywall bounce when it is taller than the screen (e.g. iPhone SE).
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
+  const contentOverflows = viewportHeight > 0 && contentHeight > viewportHeight + 1;
   // Parents pass a new onUnlockPro each render; keep the latest without re-running the load.
   const onUnlockProRef = useRef(onUnlockPro);
   onUnlockProRef.current = onUnlockPro;
@@ -68,7 +71,7 @@ const NaylProUpgradeScreen: React.FC<NaylProUpgradeScreenProps> = ({
   useEffect(() => {
     const loadOfferings = async () => {
       try {
-        // Hard paywall: only skip straight through with a verified 'pro' entitlement
+        // Hard paywall: only skip straight through with a verified Nayl Pro subscription
         // (or a build/account that can't buy anything, see hasAppAccess).
         paywallLog('paywall opened', { forceDisplay });
         if (!forceDisplay && (await hasAppAccess('paywall auto-skip on open'))) {
@@ -123,7 +126,7 @@ const NaylProUpgradeScreen: React.FC<NaylProUpgradeScreenProps> = ({
   const getPriceString = (planId: PlanId): string => {
     const pkg = packages[planId];
     if (pkg?.product?.priceString) return pkg.product.priceString;
-    return FALLBACK_PRICES[planId];
+    return PRICE_PLACEHOLDER;
   };
 
   // The weekly plan's free trial, as App Store Connect's intro offer reports it through
@@ -162,6 +165,12 @@ const NaylProUpgradeScreen: React.FC<NaylProUpgradeScreenProps> = ({
 
   // One subtle line under the button; still states the post-trial price and auto-renewal.
   const getFootnote = (): string => {
+    if (!packages[selectedPlan]) {
+      // No store price yet: don't quote an amount we can't back up.
+      return selectedTrial
+        ? `${selectedTrial.label}, then billed at the App Store price. Auto-renews, cancel anytime in Apple ID Settings.`
+        : 'Auto-renews, cancel anytime in Apple ID Settings.';
+    }
     const price = `${getPriceString(selectedPlan)}/${PLAN_DETAILS[selectedPlan].cadence}`;
     return selectedTrial
       ? `${selectedTrial.label}, then ${price}. Auto-renews, cancel anytime in Apple ID Settings.`
@@ -170,6 +179,8 @@ const NaylProUpgradeScreen: React.FC<NaylProUpgradeScreenProps> = ({
 
   const getPrimaryButtonLabel = (): string => {
     if (selectedTrial) return `Start ${selectedTrial.days} Free Trial`;
+    // No package loaded: no price to quote. Tapping still shows the "Unavailable" alert.
+    if (!packages[selectedPlan]) return 'Subscribe';
     return `Subscribe for ${getPriceString(selectedPlan)}`;
   };
 
@@ -359,8 +370,19 @@ const NaylProUpgradeScreen: React.FC<NaylProUpgradeScreenProps> = ({
         <View style={[styles.star, styles.star50]} />
       </View>
 
-      {/* Main Content */}
-      <View style={styles.content}>
+      {/* Main Content: scrolls on short screens (iPhone SE) so the footer stays reachable */}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 },
+        ]}
+        bounces={contentOverflows}
+        alwaysBounceVertical={false}
+        showsVerticalScrollIndicator={false}
+        onLayout={(e) => setViewportHeight(e.nativeEvent.layout.height)}
+        onContentSizeChange={(_, h) => setContentHeight(h)}
+      >
         {/* Header Section */}
         <Animated.View style={[styles.headerSection, headerStyle]}>
           {/* Dev-only escape hatch for Expo Go (no RevenueCat): long-press the title.
@@ -442,7 +464,9 @@ const NaylProUpgradeScreen: React.FC<NaylProUpgradeScreenProps> = ({
                 <Text style={styles.purchaseOptionPrice}>{getPriceString('weekly')}</Text>
                 {weeklyTrial ? (
                   <Text style={[styles.purchaseOptionCadence, styles.trialCadence]} numberOfLines={2}>
-                    {weeklyTrial.label}, then {getPriceString('weekly')}/wk
+                    {packages.weekly
+                      ? `${weeklyTrial.label}, then ${getPriceString('weekly')}/wk`
+                      : weeklyTrial.label}
                   </Text>
                 ) : (
                   <Text style={styles.purchaseOptionCadence}>per week</Text>
@@ -507,7 +531,7 @@ const NaylProUpgradeScreen: React.FC<NaylProUpgradeScreenProps> = ({
 
           </View>
         </Animated.View>
-      </View>
+      </ScrollView>
     </View>
   );
 };
@@ -519,12 +543,15 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  content: {
+  scroll: {
     flex: 1,
-    justifyContent: 'space-between',
-    paddingTop: 64,
-    paddingBottom: 16,
     zIndex: 10,
+  },
+  content: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
+    // Top/bottom padding come from safe-area insets at render time.
+    rowGap: 20,
   },
   headerSection: {
     alignItems: 'center',

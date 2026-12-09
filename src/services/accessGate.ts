@@ -21,7 +21,8 @@ export function grantDevPaywallBypass(): void {
 /**
  * Hard paywall check: may this user get past the paywall into the app?
  *
- * Requires an active RevenueCat 'pro' entitlement. Exceptions, none reachable by a
+ * Requires an active Nayl Pro subscription (see hasProAccess in iapService: the
+ * 'Nayl Pro' or legacy 'pro' entitlement, or an active nayl_pro_* product). Exceptions, none reachable by a
  * normal App Store user:
  * - dev builds without RevenueCat (Expo Go), only after tapping the DEV button;
  * - keyless Android sideloads (nothing can be bought there);
@@ -56,7 +57,7 @@ export async function hasAppAccess(caller: string): Promise<boolean> {
     }
 
     const isPro = await iapService.isProUser();
-    paywallLog(`access ${isPro ? 'GRANTED' : 'DENIED'} (${caller})`, { rule: "'pro' entitlement" });
+    paywallLog(`access ${isPro ? 'GRANTED' : 'DENIED'} (${caller})`, { rule: 'Nayl Pro entitlement or product' });
     return isPro;
   } catch (error) {
     paywallLog(`access DENIED (${caller}): check threw`, describeError(error));
