@@ -47,8 +47,16 @@ export function isPurchasesEnabled(): boolean {
   return hasIosKey();
 }
 
-// The RevenueCat entitlement that unlocks the app. Nothing else counts as access.
-export const PRO_ENTITLEMENT_ID = 'pro';
+// What unlocks the app. Access is granted when ANY of these is active:
+// - one of the RevenueCat entitlements below ('Nayl Pro' is the live one in the
+//   RevenueCat project; 'pro' is kept as a legacy safety net), or
+// - one of the Nayl Pro subscription products below appears in activeSubscriptions
+//   (covers a purchase that Apple has confirmed before RevenueCat maps it to an entitlement).
+// Nothing else counts as access: no cache, no "any entitlement" shortcut.
+export const PRO_ENTITLEMENT_IDS = ['Nayl Pro', 'pro'] as const;
+export const PRO_PRODUCT_IDS = ['nayl_pro_weekly', 'nayl_pro_monthly', 'nayl_pro_yearly'] as const;
+/** @deprecated Kept for older imports; the live entitlement is 'Nayl Pro'. Use PRO_ENTITLEMENT_IDS. */
+export const PRO_ENTITLEMENT_ID = PRO_ENTITLEMENT_IDS[0];
 const SUBSCRIPTION_STATUS_BASE = '@nayl_is_pro';
 
 async function getSubscriptionStorageKey(): Promise<string> {
@@ -59,19 +67,36 @@ async function getSubscriptionStorageKey(): Promise<string> {
   return sessionService.getUserStorageKey(SUBSCRIPTION_STATUS_BASE);
 }
 
+/** Store product ids can carry a base plan suffix on Android ("nayl_pro_yearly:annual"). */
+function isProProductId(productId: string): boolean {
+  const base = productId.split(':')[0];
+  return (PRO_PRODUCT_IDS as readonly string[]).includes(base);
+}
+
+function activeProEntitlement(customerInfo: CustomerInfo) {
+  for (const id of PRO_ENTITLEMENT_IDS) {
+    const entitlement = customerInfo.entitlements.active[id];
+    if (entitlement?.isActive === true) return entitlement;
+  }
+  return undefined;
+}
+
 function hasProAccess(customerInfo: CustomerInfo): boolean {
-  return customerInfo.entitlements.active[PRO_ENTITLEMENT_ID]?.isActive === true;
+  if (activeProEntitlement(customerInfo)) return true;
+  return (customerInfo.activeSubscriptions ?? []).some(isProProductId);
 }
 
 /** What the paywall logs about a CustomerInfo: enough to see why access was (not) granted. */
 function describeCustomerInfo(customerInfo: CustomerInfo): Record<string, unknown> {
-  const pro = customerInfo.entitlements.active[PRO_ENTITLEMENT_ID];
+  const pro = activeProEntitlement(customerInfo);
   return {
     appUserId: customerInfo.originalAppUserId,
     activeEntitlements: Object.keys(customerInfo.entitlements.active),
     activeSubscriptions: customerInfo.activeSubscriptions,
+    proProductActive: (customerInfo.activeSubscriptions ?? []).some(isProProductId),
     pro: pro
       ? {
+          entitlement: pro.identifier,
           productId: pro.productIdentifier,
           periodType: pro.periodType,
           isSandbox: pro.isSandbox,
@@ -250,7 +275,7 @@ class IAPService {
         }
       }
 
-      paywallLog(isPro ? 'purchase: SUCCESS, pro active' : "purchase: completed but no 'pro' entitlement", {
+      paywallLog(isPro ? 'purchase: SUCCESS, pro active' : "purchase: completed but no Nayl Pro entitlement or product", {
         product: pkg.product.identifier,
       });
 
@@ -310,7 +335,7 @@ class IAPService {
   }
 
   /**
-   * True only when RevenueCat reports an active 'pro' entitlement. Never reads the
+   * True only when hasProAccess() passes (Nayl Pro / legacy pro entitlement, or an active nayl_pro_* product). Never reads the
    * AsyncStorage cache when purchases are enabled, so stale state can't unlock the app.
    * Offline, the RevenueCat SDK answers from its own on-device CustomerInfo cache.
    */

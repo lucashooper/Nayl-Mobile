@@ -26,7 +26,7 @@ const OnboardingScreen: React.FC = () => {
     const userId = await sessionService.initializeUser();
     await iapService.identifyUser(userId);
 
-    // Hard paywall: the app is only reachable with an active 'pro' entitlement.
+    // Hard paywall: the app is only reachable with an active Nayl Pro subscription.
     if (!(await hasAppAccess('onboarding finish'))) {
       paywallLog('onboarding finish BLOCKED: staying on paywall');
       Alert.alert('Subscription required', 'Start your Nayl Pro subscription to continue.');

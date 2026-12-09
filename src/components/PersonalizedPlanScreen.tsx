@@ -420,19 +420,11 @@ const PersonalizedPlanScreen: React.FC<PersonalizedPlanScreenProps> = ({
           </View>
         </Animated.View>
 
-        {/* Premium Rating Section */}
-        <Animated.View style={[styles.ratingSection, testimonialStyle]}>
-          <View style={styles.ratingContainer}>
-            <Text style={styles.ratingStars}>⭐⭐⭐⭐⭐</Text>
-          </View>
-        </Animated.View>
-
-        {/* Floating Testimonial Quote */}
-        <Animated.View style={[styles.testimonialSection, testimonialStyle]}>
-          <Text style={styles.testimonialText}>
-            "I've been biting my nails for 20 years and thought I'd never stop. Nayl's tools and community helped me finally quit for good."
+        {/* Neutral summary of what the app includes (no ratings, names or user counts) */}
+        <Animated.View style={[styles.toolsNoteSection, testimonialStyle]}>
+          <Text style={styles.toolsNoteText}>
+            Your plan includes a panic button for urges, progress tracking, achievements, and meditations with calming sounds.
           </Text>
-          <Text style={styles.testimonialAuthor}>- Jessica P. (28F)</Text>
         </Animated.View>
 
         {/* Final Call-to-Action */}
@@ -628,75 +620,20 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.55)',
     lineHeight: 19,
   },
-  testimonialSection: {
-    marginBottom: 60,
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    width: '100%',
-    backgroundColor: 'transparent',
-    zIndex: 10,
-  },
-  testimonialTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    lineHeight: 30,
-    letterSpacing: 0.4,
-    marginBottom: 24,
-    textShadowColor: 'rgba(0, 0, 0, 0.6)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
-    zIndex: 10,
-  },
-  testimonialCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 20,
-    padding: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
-    elevation: 8,
-  },
-  testimonialText: {
-    fontSize: 18,
-    fontWeight: '500',
-    color: '#FFFFFF',
-    lineHeight: 26,
-    letterSpacing: -0.2,
-    textAlign: 'center',
-    marginBottom: 12,
-    zIndex: 10,
-  },
-  testimonialAuthor: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: 'rgba(255, 255, 255, 0.5)',
-    textAlign: 'center',
-    zIndex: 10,
-  },
-  ratingSection: {
+  toolsNoteSection: {
     marginBottom: 40,
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 32,
     width: '100%',
     backgroundColor: 'transparent',
     zIndex: 10,
   },
-  ratingContainer: {
-    borderRadius: 50,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  ratingStars: {
-    fontSize: 18,
-    letterSpacing: 2,
+  toolsNoteText: {
+    fontSize: 15,
+    fontWeight: '400',
+    color: 'rgba(255, 255, 255, 0.55)',
+    lineHeight: 21,
+    textAlign: 'center',
   },
   discountSection: {
     marginBottom: 60,
