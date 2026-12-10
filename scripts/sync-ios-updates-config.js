@@ -3,7 +3,8 @@
  * Copies the OTA update settings from app.json into ios/Nayl/Supporting/Expo.plist.
  * The iOS project is committed (no prebuild), so expo-updates reads only Expo.plist.
  * Fastlane runs this before every build; it fails if app.json has no updates.url
- * (run `eas init` first so the build doesn't ship with OTA silently broken).
+ * (run `eas init` first so the build doesn't ship with OTA silently broken),
+ * unless updates are switched off with expo.updates.enabled = false.
  */
 const fs = require('fs');
 const path = require('path');
@@ -14,6 +15,27 @@ const url = expo.updates && expo.updates.url;
 const runtimeVersion = expo.runtimeVersion;
 const channel = process.env.EXPO_UPDATES_CHANNEL || 'production';
 
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// OTA updates switched off in app.json (no EAS project linked yet): ship with
+// expo-updates disabled instead of failing the build.
+if (expo.updates && expo.updates.enabled === false) {
+  const disabledPlist = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>EXUpdatesEnabled</key>
+    <false/>
+    <key>EXUpdatesRuntimeVersion</key>
+    <string>${esc(String(runtimeVersion))}</string>
+  </dict>
+</plist>
+`;
+  fs.writeFileSync(path.join(root, 'ios/Nayl/Supporting/Expo.plist'), disabledPlist);
+  console.log('Expo.plist: updates OFF (app.json expo.updates.enabled is false)');
+  process.exit(0);
+}
+
 if (!url) {
   console.error('app.json has no expo.updates.url. Run `eas init` to link the EAS project first.');
   process.exit(1);
@@ -23,7 +45,6 @@ if (typeof runtimeVersion !== 'string') {
   process.exit(1);
 }
 
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const plist = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
