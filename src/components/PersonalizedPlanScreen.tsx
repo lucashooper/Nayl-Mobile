@@ -229,11 +229,11 @@ const PersonalizedPlanScreen: React.FC<PersonalizedPlanScreenProps> = ({
             <View style={styles.recoveryBenefitPillsRow}>
               <View style={[styles.recoveryBenefitPill, styles.recoveryPillTeal]}>
                 <Text style={styles.recoveryPillIcon}>💎</Text>
-                <Text style={styles.recoveryPillText}>Self-Respect</Text>
+                <Text style={[styles.recoveryPillText, styles.recoveryPillTextAuto]}>Self-Respect</Text>
               </View>
               <View style={[styles.recoveryBenefitPill, styles.recoveryPillRed]}>
                 <Text style={styles.recoveryPillIcon}>❤️</Text>
-                <Text style={styles.recoveryPillText}>Better Health</Text>
+                <Text style={[styles.recoveryPillText, styles.recoveryPillTextAuto]}>Better Health</Text>
               </View>
             </View>
             {/* Middle Row - 3 pills (shortest text) */}
@@ -255,11 +255,11 @@ const PersonalizedPlanScreen: React.FC<PersonalizedPlanScreenProps> = ({
             <View style={styles.recoveryBenefitPillsRow}>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillWide, styles.recoveryPillGreen]}>
                 <Text style={styles.recoveryPillIcon}>💪</Text>
-                <Text style={styles.recoveryPillText}>Increased Willpower</Text>
+                <Text style={[styles.recoveryPillText, styles.recoveryPillTextAuto]}>Increased Willpower</Text>
               </View>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillWide, styles.recoveryPillPurple]}>
                 <Text style={styles.recoveryPillIcon}>🌟</Text>
-                <Text style={styles.recoveryPillText}>Higher Confidence</Text>
+                <Text style={[styles.recoveryPillText, styles.recoveryPillTextAuto]}>Higher Confidence</Text>
               </View>
             </View>
           </View>
@@ -746,10 +746,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     backgroundColor: 'transparent',
   },
+  // Every row: pills size to their label and wrap onto another line on narrow
+  // screens, so words never break mid-word ("Confidenc/e") or get truncated.
   recoveryBenefitPillsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     width: '100%',
+    gap: 8,
     marginBottom: 20,
   },
   // Middle row: pills size to their label and wrap to a second line on narrow
@@ -765,7 +769,6 @@ const styles = StyleSheet.create({
   recoveryBenefitPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    width: '48%',
     paddingVertical: 8,
     paddingHorizontal: 10,
     borderRadius: 50,
@@ -781,7 +784,6 @@ const styles = StyleSheet.create({
     width: 'auto',
   },
   recoveryBenefitPillWide: {
-    width: '48%',
     marginBottom: 0,
   },
   recoveryPillBlue: {
