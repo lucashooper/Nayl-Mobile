@@ -5,7 +5,9 @@ import {
   StyleSheet,
   Dimensions,
   TouchableOpacity,
+  ScrollView,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import PrimaryButton from './PrimaryButton';
 import Animated, {
@@ -30,6 +32,7 @@ const DependencyScoreScreen: React.FC<DependencyScoreScreenProps> = ({
   averageScore, 
   onContinue 
 }) => {
+  const insets = useSafeAreaInsets();
   // Starfield data - subtle blue/purple gradient stars
   const starfieldData = useMemo(() => [
     { id: 1, top: '15%', left: '20%', size: 'large', opacity: 0.4 },
@@ -301,8 +304,13 @@ const DependencyScoreScreen: React.FC<DependencyScoreScreenProps> = ({
         />
       ))}
 
-      {/* Center Content */}
-      <View style={styles.content}>
+      {/* Center Content: scrolls on short screens (iPhone SE) so the button is never cut off */}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Dynamic Headline */}
         <Animated.View style={[styles.headlineContainer, titleStyle]}>
           {renderHeadline()}
@@ -357,7 +365,7 @@ const DependencyScoreScreen: React.FC<DependencyScoreScreenProps> = ({
         <Animated.View style={[styles.buttonContainer, buttonStyle]}>
           <PrimaryButton title="What this means" onPress={handleContinue} />
         </Animated.View>
-      </View>
+      </ScrollView>
     </View>
   );
 };
@@ -378,12 +386,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     // Star styles are now handled by getStarStyle function
   },
-  content: {
+  scroll: {
     flex: 1,
+  },
+  content: {
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
-    paddingTop: 60,
+    // paddingTop comes from the safe-area inset at render time.
+    paddingBottom: 24,
   },
   headlineContainer: {
     marginBottom: 40,

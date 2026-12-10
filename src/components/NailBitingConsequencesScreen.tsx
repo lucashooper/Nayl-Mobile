@@ -6,7 +6,9 @@ import {
   Dimensions,
   TouchableOpacity,
   Image,
+  ScrollView,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import PrimaryButton from './PrimaryButton';
 import { HandHeart, MusicNotes, Virus } from 'phosphor-react-native';
@@ -23,6 +25,7 @@ import Animated, {
 import hapticService, { HapticType, HapticIntensity } from '../services/hapticService';
 
 const { width, height } = Dimensions.get('window');
+const NAIL_HEIGHT = height * 0.25;
 
 interface NailBitingConsequencesScreenProps {
   userName: string;
@@ -33,6 +36,14 @@ const NailBitingConsequencesScreen: React.FC<NailBitingConsequencesScreenProps> 
   userName, 
   onComplete 
 }) => {
+  const insets = useSafeAreaInsets();
+  // The decorative nail image is only shown when the text and button fit above it.
+  // Otherwise (iPhone SE etc.) it is left out, so it can never cover the button.
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const [innerHeight, setInnerHeight] = useState(0);
+  const topPadding = insets.top + 16;
+  const showNail =
+    viewportHeight > 0 && innerHeight > 0 && topPadding + innerHeight + NAIL_HEIGHT <= viewportHeight;
   // Starfield data - subtle blue/purple gradient stars
   const starfieldData = useMemo(() => [
     { id: 1, top: '15%', left: '20%', size: 'large', opacity: 0.4 },
@@ -328,8 +339,34 @@ const NailBitingConsequencesScreen: React.FC<NailBitingConsequencesScreenProps> 
         />
       ))}
 
-      {/* Center Content */}
-      <View style={styles.content}>
+      {/* Nail Icon at Bottom, behind the content. Decorative only: it never takes
+          touches, and it is only rendered when the content fits above it. */}
+      {showNail && (
+        <Animated.View pointerEvents="none" style={[styles.nailIconContainer, nailIconStyle]}>
+          <Image
+            source={require('../../assets/cosmic-nail-nobg.webp')}
+            style={styles.nailIcon}
+            resizeMode="contain"
+          />
+        </Animated.View>
+      )}
+
+      {/* Center Content: centered in the space above the nail image; scrolls if a
+          screen is too short, without running under the status bar. */}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: topPadding, paddingBottom: showNail ? NAIL_HEIGHT : 24 },
+        ]}
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+        onLayout={(e) => setViewportHeight(e.nativeEvent.layout.height)}
+      >
+        <View
+          style={styles.inner}
+          onLayout={(e) => setInnerHeight(e.nativeEvent.layout.height)}
+        >
         {/* Main Title */}
         <Animated.Text style={[styles.title, titleStyle]}>
           This year you'll spend
@@ -381,16 +418,8 @@ const NailBitingConsequencesScreen: React.FC<NailBitingConsequencesScreenProps> 
         <Animated.View style={[styles.buttonContainer, buttonStyle]}>
           <PrimaryButton title="See my dependency score" onPress={handleContinue} />
         </Animated.View>
-      </View>
-
-      {/* Nail Icon at Bottom with Animation */}
-      <Animated.View style={[styles.nailIconContainer, nailIconStyle]}>
-        <Image
-          source={require('../../assets/cosmic-nail-nobg.webp')}
-          style={styles.nailIcon}
-          resizeMode="contain"
-        />
-      </Animated.View>
+        </View>
+      </ScrollView>
     </View>
   );
 };
@@ -411,12 +440,19 @@ const styles = StyleSheet.create({
     position: 'absolute',
     // Star styles are now handled by getStarStyle function
   },
-  content: {
+  scroll: {
     flex: 1,
+  },
+  content: {
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
-    paddingTop: 60,
+    // paddingTop/paddingBottom are set at render time (safe area, nail image).
+  },
+  inner: {
+    width: '100%',
+    alignItems: 'center',
   },
   contextTitle: {
     fontSize: 22,
@@ -531,7 +567,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   nailIconContainer: {
-    height: height * 0.25,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: NAIL_HEIGHT,
     justifyContent: 'center',
     alignItems: 'center',
     paddingBottom: 20,
