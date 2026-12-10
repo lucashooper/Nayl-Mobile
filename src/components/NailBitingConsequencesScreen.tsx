@@ -6,7 +6,9 @@ import {
   Dimensions,
   TouchableOpacity,
   Image,
+  ScrollView,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import PrimaryButton from './PrimaryButton';
 import { HandHeart, MusicNotes, Virus } from 'phosphor-react-native';
@@ -23,6 +25,8 @@ import Animated, {
 import hapticService, { HapticType, HapticIntensity } from '../services/hapticService';
 
 const { width, height } = Dimensions.get('window');
+// iPhone SE / 8-class screens (667pt) don't have room for the decorative nail image.
+const IS_SHORT_SCREEN = height < 700;
 
 interface NailBitingConsequencesScreenProps {
   userName: string;
@@ -33,6 +37,7 @@ const NailBitingConsequencesScreen: React.FC<NailBitingConsequencesScreenProps> 
   userName, 
   onComplete 
 }) => {
+  const insets = useSafeAreaInsets();
   // Starfield data - subtle blue/purple gradient stars
   const starfieldData = useMemo(() => [
     { id: 1, top: '15%', left: '20%', size: 'large', opacity: 0.4 },
@@ -328,8 +333,13 @@ const NailBitingConsequencesScreen: React.FC<NailBitingConsequencesScreenProps> 
         />
       ))}
 
-      {/* Center Content */}
-      <View style={styles.content}>
+      {/* Center Content: scrolls on short screens so it never runs under the status bar or the nail image */}
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 16 }]}
+        bounces={false}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Main Title */}
         <Animated.Text style={[styles.title, titleStyle]}>
           This year you'll spend
@@ -381,16 +391,19 @@ const NailBitingConsequencesScreen: React.FC<NailBitingConsequencesScreenProps> 
         <Animated.View style={[styles.buttonContainer, buttonStyle]}>
           <PrimaryButton title="See my dependency score" onPress={handleContinue} />
         </Animated.View>
-      </View>
+      </ScrollView>
 
-      {/* Nail Icon at Bottom with Animation */}
-      <Animated.View style={[styles.nailIconContainer, nailIconStyle]}>
-        <Image
-          source={require('../../assets/cosmic-nail-nobg.webp')}
-          style={styles.nailIcon}
-          resizeMode="contain"
-        />
-      </Animated.View>
+      {/* Nail Icon at Bottom with Animation. Decorative only: it never takes touches,
+          and it is left out on short screens where it would cover the button. */}
+      {!IS_SHORT_SCREEN && (
+        <Animated.View pointerEvents="none" style={[styles.nailIconContainer, nailIconStyle]}>
+          <Image
+            source={require('../../assets/cosmic-nail-nobg.webp')}
+            style={styles.nailIcon}
+            resizeMode="contain"
+          />
+        </Animated.View>
+      )}
     </View>
   );
 };
@@ -411,12 +424,16 @@ const styles = StyleSheet.create({
     position: 'absolute',
     // Star styles are now handled by getStarStyle function
   },
-  content: {
+  scroll: {
     flex: 1,
+  },
+  content: {
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
-    paddingTop: 60,
+    // paddingTop comes from the safe-area inset at render time.
+    paddingBottom: 24,
   },
   contextTitle: {
     fontSize: 22,

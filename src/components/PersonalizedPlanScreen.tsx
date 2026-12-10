@@ -229,37 +229,37 @@ const PersonalizedPlanScreen: React.FC<PersonalizedPlanScreenProps> = ({
             <View style={styles.recoveryBenefitPillsRow}>
               <View style={[styles.recoveryBenefitPill, styles.recoveryPillTeal]}>
                 <Text style={styles.recoveryPillIcon}>💎</Text>
-                <Text style={styles.recoveryPillText}>Self-Respect</Text>
+                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Self-Respect</Text>
               </View>
               <View style={[styles.recoveryBenefitPill, styles.recoveryPillRed]}>
                 <Text style={styles.recoveryPillIcon}>❤️</Text>
-                <Text style={styles.recoveryPillText}>Better Health</Text>
+                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Better Health</Text>
               </View>
             </View>
             {/* Middle Row - 3 pills (shortest text) */}
             <View style={styles.recoveryBenefitPillsRowMiddle}>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillMiddle, styles.recoveryPillPurple]}>
                 <Text style={styles.recoveryPillIcon}>🧠</Text>
-                <Text style={styles.recoveryPillText}>Better Focus</Text>
+                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Better Focus</Text>
               </View>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillMiddle, styles.recoveryPillGold]}>
                 <Text style={styles.recoveryPillIcon}>⚡</Text>
-                <Text style={styles.recoveryPillText}>More Energy</Text>
+                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>More Energy</Text>
               </View>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillMiddle, styles.recoveryPillBlue]}>
                 <Text style={styles.recoveryPillIcon}>✨</Text>
-                <Text style={styles.recoveryPillText}>Mental Clarity</Text>
+                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Mental Clarity</Text>
               </View>
             </View>
             {/* Bottom Row - 2 wide pills for longer text */}
             <View style={styles.recoveryBenefitPillsRow}>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillWide, styles.recoveryPillGreen]}>
                 <Text style={styles.recoveryPillIcon}>💪</Text>
-                <Text style={styles.recoveryPillText}>Increased Willpower</Text>
+                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Increased Willpower</Text>
               </View>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillWide, styles.recoveryPillPurple]}>
                 <Text style={styles.recoveryPillIcon}>🌟</Text>
-                <Text style={styles.recoveryPillText}>Higher Confidence</Text>
+                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Higher Confidence</Text>
               </View>
             </View>
           </View>
