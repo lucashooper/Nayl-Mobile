@@ -229,37 +229,37 @@ const PersonalizedPlanScreen: React.FC<PersonalizedPlanScreenProps> = ({
             <View style={styles.recoveryBenefitPillsRow}>
               <View style={[styles.recoveryBenefitPill, styles.recoveryPillTeal]}>
                 <Text style={styles.recoveryPillIcon}>💎</Text>
-                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Self-Respect</Text>
+                <Text style={styles.recoveryPillText}>Self-Respect</Text>
               </View>
               <View style={[styles.recoveryBenefitPill, styles.recoveryPillRed]}>
                 <Text style={styles.recoveryPillIcon}>❤️</Text>
-                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Better Health</Text>
+                <Text style={styles.recoveryPillText}>Better Health</Text>
               </View>
             </View>
             {/* Middle Row - 3 pills (shortest text) */}
             <View style={styles.recoveryBenefitPillsRowMiddle}>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillMiddle, styles.recoveryPillPurple]}>
                 <Text style={styles.recoveryPillIcon}>🧠</Text>
-                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Better Focus</Text>
+                <Text style={[styles.recoveryPillText, styles.recoveryPillTextAuto]}>Better Focus</Text>
               </View>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillMiddle, styles.recoveryPillGold]}>
                 <Text style={styles.recoveryPillIcon}>⚡</Text>
-                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>More Energy</Text>
+                <Text style={[styles.recoveryPillText, styles.recoveryPillTextAuto]}>More Energy</Text>
               </View>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillMiddle, styles.recoveryPillBlue]}>
                 <Text style={styles.recoveryPillIcon}>✨</Text>
-                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Mental Clarity</Text>
+                <Text style={[styles.recoveryPillText, styles.recoveryPillTextAuto]}>Mental Clarity</Text>
               </View>
             </View>
             {/* Bottom Row - 2 wide pills for longer text */}
             <View style={styles.recoveryBenefitPillsRow}>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillWide, styles.recoveryPillGreen]}>
                 <Text style={styles.recoveryPillIcon}>💪</Text>
-                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Increased Willpower</Text>
+                <Text style={styles.recoveryPillText}>Increased Willpower</Text>
               </View>
               <View style={[styles.recoveryBenefitPill, styles.recoveryBenefitPillWide, styles.recoveryPillPurple]}>
                 <Text style={styles.recoveryPillIcon}>🌟</Text>
-                <Text style={styles.recoveryPillText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Higher Confidence</Text>
+                <Text style={styles.recoveryPillText}>Higher Confidence</Text>
               </View>
             </View>
           </View>
@@ -752,11 +752,14 @@ const styles = StyleSheet.create({
     width: '100%',
     marginBottom: 20,
   },
+  // Middle row: pills size to their label and wrap to a second line on narrow
+  // screens, so words never break mid-word ("Energ/y") or get truncated.
   recoveryBenefitPillsRowMiddle: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '120%',
-    marginLeft: '-10%',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    width: '100%',
+    gap: 8,
     marginBottom: 20,
   },
   recoveryBenefitPill: {
@@ -775,8 +778,7 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   recoveryBenefitPillMiddle: {
-    width: '30%',
-    marginHorizontal: '2%',
+    width: 'auto',
   },
   recoveryBenefitPillWide: {
     width: '48%',
@@ -809,6 +811,10 @@ const styles = StyleSheet.create({
   recoveryPillIcon: {
     fontSize: 18,
     marginRight: 8,
+  },
+  recoveryPillTextAuto: {
+    flex: 0,
+    flexShrink: 0,
   },
   recoveryPillText: {
     fontSize: 10,
